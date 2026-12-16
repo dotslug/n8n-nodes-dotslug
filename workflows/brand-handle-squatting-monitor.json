@@ -1,0 +1,105 @@
+{
+  "name": "Dotslug — Brand Handle & Lookalike Domain Squatting Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Brand handle & lookalike domain squatting monitor\nRuns daily. Checks your brand plus common lookalike variants (get-, -hq, -app, -labs) across 30 handle platforms and core TLDs, stores the last verdicts in workflow static data, and emits only targets that changed to `taken` since the previous run.\n\n- Requires a **Dotslug API** credential (All 30 platforms = Extended, 2 units/name; batch ≤5 on a free key, ≤50 on packs).\n- Connect **Alert** to Slack, Email, Telegram, or a Google Sheet.\n- `uncertain` verdicts never trigger alerts.\n\nDocs: https://dotslug.com/docs",
+        "height": 320,
+        "width": 440
+      },
+      "id": "b2e0d002-0000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [140, 40]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "b2e0d002-0000-4000-8000-000000000002",
+      "name": "Daily 8AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Edit BRAND, then adjust the variant patterns if needed.\nconst BRAND = 'launchgrid';\nconst variants = [BRAND, `get${BRAND}`, `${BRAND}hq`, `${BRAND}app`, `${BRAND}labs`];\nreturn [{ json: { names: variants.join('\\n') } }];"
+      },
+      "id": "b2e0d002-0000-4000-8000-000000000003",
+      "name": "Brand + Lookalike Variants",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "operation": "checkBatch",
+        "names": "={{ $json.names }}",
+        "tldPreset": "core",
+        "handlePreset": "all",
+        "splitResults": true,
+        "options": {}
+      },
+      "id": "b2e0d002-0000-4000-8000-000000000004",
+      "name": "Dotslug Check Batch",
+      "type": "n8n-nodes-dotslug.dotslug",
+      "typeVersion": 1,
+      "position": [660, 420],
+      "credentials": {
+        "dotslugApi": {
+          "name": "Dotslug API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare today's verdicts with the previous run and keep only targets newly marked taken.\nconst state = $getWorkflowStaticData('global');\nconst previous = state.verdicts || {};\nconst current = {};\nconst changes = [];\nconst checkedAt = new Date().toISOString();\n\nfor (const { json } of $input.all()) {\n  const name = json.slug || json.query;\n  const targets = [\n    ...(json.domains || []).map((d) => ({ key: `domain:${d.domain}`, kind: 'domain', target: d.domain, status: d.status, url: d.vaneformUrl || null })),\n    ...(json.handles || []).map((h) => ({ key: `handle:${h.platform}:${h.handle}`, kind: 'handle', target: `${h.platformLabel} @${h.handle}`, status: h.status, url: h.profileUrl })),\n  ];\n  for (const t of targets) {\n    if (t.status === 'uncertain') {\n      if (previous[t.key]) current[t.key] = previous[t.key];\n      continue;\n    }\n    current[t.key] = t.status;\n    if (previous[t.key] === 'available' && t.status === 'taken') {\n      changes.push({ json: { name, kind: t.kind, target: t.target, previous: 'available', status: 'taken', url: t.url, checkedAt } });\n    }\n  }\n}\n\nstate.verdicts = current;\nreturn changes;"
+      },
+      "id": "b2e0d002-0000-4000-8000-000000000005",
+      "name": "Detect Newly Taken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 420]
+    },
+    {
+      "parameters": {},
+      "id": "b2e0d002-0000-4000-8000-000000000006",
+      "name": "Alert (connect Slack / Email)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1100, 420]
+    }
+  ],
+  "connections": {
+    "Daily 8AM": {
+      "main": [[{ "node": "Brand + Lookalike Variants", "type": "main", "index": 0 }]]
+    },
+    "Brand + Lookalike Variants": {
+      "main": [[{ "node": "Dotslug Check Batch", "type": "main", "index": 0 }]]
+    },
+    "Dotslug Check Batch": {
+      "main": [[{ "node": "Detect Newly Taken", "type": "main", "index": 0 }]]
+    },
+    "Detect Newly Taken": {
+      "main": [[{ "node": "Alert (connect Slack / Email)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}

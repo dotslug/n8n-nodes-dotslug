@@ -1,0 +1,124 @@
+{
+  "name": "Dotslug — Bulk Domain & Brand Name Screening",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Bulk domain & brand name screening\nPaste candidate names in **Candidate Names**, run, and get a ranked shortlist with available TLDs, the cheapest 3-year registrar total, and handle availability.\n\n- Works anonymously for up to 3 names (Core preset).\n- Add a **Dotslug API** credential (free key: 100 units, batch ≤5; $5 pack: batch ≤50) for larger batches.\n- Verdicts stay 3-state: `available` / `taken` / `uncertain`.\n\nDocs: https://dotslug.com/docs",
+        "height": 300,
+        "width": 420
+      },
+      "id": "a1d0c001-0000-4000-8000-000000000001",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [140, 60]
+    },
+    {
+      "parameters": {},
+      "id": "a1d0c001-0000-4000-8000-000000000002",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 420]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "candidate-names",
+              "name": "names",
+              "value": "launchgrid\nbuildpulse\nshipframe",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1d0c001-0000-4000-8000-000000000003",
+      "name": "Candidate Names",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [440, 420]
+    },
+    {
+      "parameters": {
+        "operation": "checkBatch",
+        "names": "={{ $json.names }}",
+        "tldPreset": "custom",
+        "tlds": "com,ai,dev,io,app",
+        "handlePreset": "custom",
+        "handles": "github,x,npm,pypi",
+        "splitResults": true,
+        "options": {}
+      },
+      "id": "a1d0c001-0000-4000-8000-000000000004",
+      "name": "Dotslug Check Batch",
+      "type": "n8n-nodes-dotslug.dotslug",
+      "typeVersion": 1,
+      "position": [660, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rank each candidate by available domains + handles and pick the cheapest 3-year registrar total.\nfunction threeYear(q) {\n  return Number((q.firstYearUsd + q.renewalUsd * 2).toFixed(2));\n}\n\nconst rows = $input.all().map(({ json }) => {\n  const domains = Array.isArray(json.domains) ? json.domains : [];\n  const handles = Array.isArray(json.handles) ? json.handles : [];\n  const available = domains.filter((d) => d.status === 'available');\n  const uncertain = domains.filter((d) => d.status === 'uncertain').map((d) => d.domain);\n\n  let best = null;\n  for (const d of available) {\n    for (const q of d.registrars || []) {\n      const total = threeYear(q);\n      if (!best || total < best.threeYearUsd) {\n        best = { domain: d.domain, registrar: q.registrarName, threeYearUsd: total, buyUrl: q.buyUrl };\n      }\n    }\n  }\n\n  const freeHandles = handles.filter((h) => h.status === 'available').map((h) => h.platform);\n  const takenHandles = handles.filter((h) => h.status === 'taken').map((h) => h.platform);\n\n  return {\n    json: {\n      name: json.slug || json.query,\n      score: available.length * 2 + freeHandles.length,\n      availableDomains: available.map((d) => d.domain),\n      uncertainDomains: uncertain,\n      freeHandles,\n      takenHandles,\n      cheapest3yDomain: best ? best.domain : null,\n      cheapest3yRegistrar: best ? best.registrar : null,\n      cheapest3yUsd: best ? best.threeYearUsd : null,\n      buyUrl: best ? best.buyUrl : null,\n    },\n  };\n});\n\nrows.sort((a, b) => b.json.score - a.json.score);\nreturn rows;"
+      },
+      "id": "a1d0c001-0000-4000-8000-000000000005",
+      "name": "Rank Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 420]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-available-domain",
+              "leftValue": "={{ $json.availableDomains.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1d0c001-0000-4000-8000-000000000006",
+      "name": "Shortlist (≥1 Available Domain)",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [1100, 420]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Candidate Names", "type": "main", "index": 0 }]]
+    },
+    "Candidate Names": {
+      "main": [[{ "node": "Dotslug Check Batch", "type": "main", "index": 0 }]]
+    },
+    "Dotslug Check Batch": {
+      "main": [[{ "node": "Rank Candidates", "type": "main", "index": 0 }]]
+    },
+    "Rank Candidates": {
+      "main": [[{ "node": "Shortlist (≥1 Available Domain)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}

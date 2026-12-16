@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-dotslug",
+  "version": "0.1.0",
+  "description": "n8n community node for Dotslug: check domain availability across 30 TLDs, neutral 7-registrar renewal pricing, and 30 developer/social handles.",
+  "keywords": [
+    "n8n-community-node-package",
+    "dotslug",
+    "domain-availability",
+    "username-checker",
+    "handle-checker",
+    "brand-naming",
+    "registrar-pricing",
+    "whois",
+    "rdap"
+  ],
+  "license": "MIT",
+  "homepage": "https://dotslug.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dotslug/n8n-nodes-dotslug.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dotslug/n8n-nodes-dotslug/issues"
+  },
+  "author": {
+    "name": "Dotslug",
+    "email": "support@dotslug.com",
+    "url": "https://dotslug.com"
+  },
+  "main": "dist/nodes/Dotslug/Dotslug.node.js",
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'),p=require('path');fs.mkdirSync(p.join('dist','nodes','Dotslug'),{recursive:true});fs.copyFileSync(p.join('nodes','Dotslug','dotslug.svg'),p.join('dist','nodes','Dotslug','dotslug.svg'));\"",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/DotslugApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Dotslug/Dotslug.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "n8n-workflow": "^3.6.1",
+    "typescript": "^5.7.2"
+  }
+}
