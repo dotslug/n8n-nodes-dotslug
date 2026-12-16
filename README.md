@@ -47,7 +47,7 @@ All operations call `POST https://dotslug.com/api/v1/check` ([OpenAPI 3.1](https
 Options:
 
 - **TLD Preset**: `core` (10), `brand`, `tech`, `creator`, `all` (30), or a custom TLD list.
-- **Handle Preset**: default (`github`, `x`, `npm`, `pypi`), `core`, `dev`, `creator`, `social`, `all` (30), custom, or none.
+- **Handle Preset**: default (`github`, `x`, `npm`, `pypi`), `core`, `dev`, `creator`, `social`, `all` (26 standard platforms, or all 30 when **Deep Social** is enabled), custom, or none.
 - **Deep Social**: Instagram, LinkedIn, Reddit, and Product Hunt checks (prepaid credits).
 - **Force Refresh**: bypass cache.
 
@@ -62,7 +62,7 @@ Core (≤10 TLDs, ≤8 non-deep handles) = 1 unit per name · Extended (>10 TLDs
 Import from [`workflows/`](workflows/) via **Workflows → Import from File**:
 
 - [`bulk-domain-brand-screening.json`](workflows/bulk-domain-brand-screening.json) — Screen a list of candidate names, rank them by available domains and free handles, and surface the cheapest 3-year registrar total with a direct buy link.
-- [`brand-handle-squatting-monitor.json`](workflows/brand-handle-squatting-monitor.json) — Daily check of your brand and lookalike variants across 30 handle platforms and core TLDs; emits only targets that flipped from `available` to `taken` since the last run.
+- [`brand-handle-squatting-monitor.json`](workflows/brand-handle-squatting-monitor.json) — Daily check of your brand and lookalike variants across 26 standard handle platforms (`handlePreset: "all"` without `deepSocial`; enable **Deep Social** in Options for all 30 platforms with prepaid credits) and core TLDs; emits only targets that flipped from `available` to `taken` since the last run.
 
 ## Resources
 
