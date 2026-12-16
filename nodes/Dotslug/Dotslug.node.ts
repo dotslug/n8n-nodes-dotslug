@@ -76,7 +76,7 @@ const handlePresetProperty: INodeProperties = {
 		{ name: 'Developer', value: 'dev' },
 		{ name: 'Creator', value: 'creator' },
 		{ name: 'Social', value: 'social' },
-		{ name: 'All 30 Platforms (2 Units/Name, API Key)', value: 'all' },
+		{ name: 'All Standard Platforms (26, or 30 w/ Deep Social)', value: 'all' },
 		{ name: 'Custom List', value: 'custom' },
 		{ name: 'None (Skip Handles)', value: 'none' },
 	],

@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Brand handle & lookalike domain squatting monitor\nRuns daily. Checks your brand plus common lookalike variants (get-, -hq, -app, -labs) across 30 handle platforms and core TLDs, stores the last verdicts in workflow static data, and emits only targets that changed to `taken` since the previous run.\n\n- Requires a **Dotslug API** credential (All 30 platforms = Extended, 2 units/name; batch ≤5 on a free key, ≤50 on packs).\n- Connect **Alert** to Slack, Email, Telegram, or a Google Sheet.\n- `uncertain` verdicts never trigger alerts.\n\nDocs: https://dotslug.com/docs",
+        "content": "## Brand handle & lookalike domain squatting monitor\nRuns daily. Checks your brand plus common lookalike variants (get-, -hq, -app, -labs) across 26 standard handle platforms and core TLDs (enable **Deep Social** in Options for all 30 platforms with prepaid credits), stores the last verdicts in workflow static data, and emits only targets that changed to `taken` since the previous run.\n\n- Requires a **Dotslug API** credential (`All 26 standard platforms` = Extended, 2 units/name; batch ≤5 on a free key, ≤50 on packs, ≤10 with Deep Social).\n- Connect **Alert** to Slack, Email, Telegram, or a Google Sheet.\n- `uncertain` verdicts never trigger alerts.\n\nDocs: https://dotslug.com/docs",
         "height": 320,
         "width": 440
       },

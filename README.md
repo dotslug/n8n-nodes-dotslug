@@ -6,18 +6,24 @@ Check 30 curated TLDs (plus any valid ICANN TLD), neutral annual-renewal / first
 
 ## Installation
 
-### In n8n (Community Nodes)
+### From GitHub (available now)
+
+```bash
+git clone https://github.com/dotslug/n8n-nodes-dotslug.git
+cd n8n-nodes-dotslug
+npm install
+npm run build
+```
+
+Link or copy the built package into your n8n custom extensions directory (for example `~/.n8n/custom`) and restart n8n.
+
+### In n8n Community Nodes (pending npm publish)
+
+Once `n8n-nodes-dotslug` is published on npm:
 
 1. Open **Settings → Community Nodes** in your n8n instance.
 2. Select **Install a community node**.
 3. Enter `n8n-nodes-dotslug` and confirm installation.
-
-### Local development
-
-```bash
-npm install
-npm run build
-```
 
 ## Credentials (optional)
 
